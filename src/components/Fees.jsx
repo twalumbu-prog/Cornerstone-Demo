@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Check, Landmark, CreditCard, ArrowRight } from 'lucide-react';
 import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -79,51 +80,83 @@ export default function Fees() {
 
     const isInitialMount = useRef(true);
 
-    // Initial scroll animation
-    useEffect(() => {
-        let ctx = gsap.context(() => {
-            gsap.from(".fee-header", {
-                scrollTrigger: { trigger: ".fee-header", start: "top 80%" },
-                y: 30, opacity: 0, duration: 1, ease: "power3.out"
-            });
-            gsap.from(".fee-card", {
-                scrollTrigger: { trigger: ".fee-cards-container", start: "top 85%" },
-                y: 40, opacity: 0, duration: 0.8, stagger: 0.15, ease: "power2.out",
-                onComplete: () => {
-                    // Start number animation after cards fade up
-                    const valueEls = gsap.utils.toArray('.fee-number');
-                    valueEls.forEach((el, i) => {
-                        const targetStr = el.getAttribute('data-value');
-                        const targetNum = parseFloat(targetStr.replace(/[^0-9.-]+/g, ""));
+    // Initial scroll animation and toggle logic
+    const { contextSafe } = useGSAP(() => {
+        // Initial entrance animations
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: ".fee-header",
+                start: "top 85%",
+                toggleActions: "play none none none"
+            }
+        });
 
-                        if (!isNaN(targetNum)) {
-                            el.innerHTML = "$0"; // Start visually at 0
+        tl.from(".fee-header", {
+            y: 30,
+            opacity: 0,
+            duration: 1,
+            ease: "power3.out"
+        });
 
-                            gsap.to(el, {
-                                innerHTML: targetNum,
-                                duration: 1.5,
-                                ease: "power3.out",
-                                snap: { innerHTML: 1 },
-                                delay: i * 0.1,
-                                onUpdate: function () {
-                                    const val = Math.round(this.targets()[0].innerHTML);
-                                    el.innerHTML = `$${val.toLocaleString()}`;
-                                }
-                            });
-                        }
-                    });
-                }
-            });
-            gsap.from(".fee-info", {
-                scrollTrigger: { trigger: ".fee-info", start: "top 85%" },
-                y: 20, opacity: 0, duration: 1, ease: "power2.out"
-            });
-        }, container);
-        return () => ctx.revert();
-    }, []);
+        gsap.from(".fee-card", {
+            scrollTrigger: {
+                trigger: ".fee-cards-container",
+                start: "top 85%",
+                toggleActions: "play none none none"
+            },
+            y: 40,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.15,
+            ease: "power2.out",
+            onComplete: () => {
+                animateNumbers();
+            }
+        });
+
+        gsap.from(".fee-info", {
+            scrollTrigger: {
+                trigger: ".fee-info",
+                start: "top 90%",
+                toggleActions: "play none none none"
+            },
+            y: 20,
+            opacity: 0,
+            duration: 1,
+            ease: "power2.out"
+        });
+
+        // Ensure everything is calculated correctly after layout
+        window.addEventListener('load', () => ScrollTrigger.refresh());
+        setTimeout(() => ScrollTrigger.refresh(), 1000); // Fallback refresh
+    }, { scope: container });
+
+    const animateNumbers = contextSafe(() => {
+        const valueEls = gsap.utils.toArray('.fee-number');
+        valueEls.forEach((el, i) => {
+            const targetStr = el.getAttribute('data-value');
+            const targetNum = parseFloat(targetStr.replace(/[^0-9.-]+/g, ""));
+
+            if (!isNaN(targetNum)) {
+                el.innerHTML = "$0";
+
+                gsap.to(el, {
+                    innerHTML: targetNum,
+                    duration: 1.5,
+                    ease: "power3.out",
+                    snap: { innerHTML: 1 },
+                    delay: i * 0.1,
+                    onUpdate: function () {
+                        const val = Math.round(this.targets()[0].innerHTML);
+                        el.innerHTML = `$${val.toLocaleString()}`;
+                    }
+                });
+            }
+        });
+    });
 
     // Toggle animation logic
-    useEffect(() => {
+    useGSAP(() => {
         if (isInitialMount.current) {
             isInitialMount.current = false;
             return;
@@ -146,33 +179,10 @@ export default function Fees() {
                 stagger: 0.1,
                 ease: "power2.out",
                 overwrite: true,
-                onComplete: () => {
-                    // Re-trigger number animation when toggling views
-                    const valueEls = gsap.utils.toArray('.fee-number');
-                    valueEls.forEach((el, i) => {
-                        const targetStr = el.getAttribute('data-value');
-                        const targetNum = parseFloat(targetStr.replace(/[^0-9.-]+/g, ""));
-
-                        if (!isNaN(targetNum)) {
-                            el.innerHTML = "$0";
-
-                            gsap.to(el, {
-                                innerHTML: targetNum,
-                                duration: 1.5,
-                                ease: "power3.out",
-                                snap: { innerHTML: 1 },
-                                delay: i * 0.1,
-                                onUpdate: function () {
-                                    const val = Math.round(this.targets()[0].innerHTML);
-                                    el.innerHTML = `$${val.toLocaleString()}`;
-                                }
-                            });
-                        }
-                    });
-                }
+                onComplete: animateNumbers
             }
         );
-    }, [view]);
+    }, { dependencies: [view], scope: container });
 
     return (
         <section ref={container} className="w-full py-16 bg-white relative overflow-hidden">
