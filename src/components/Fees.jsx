@@ -82,42 +82,52 @@ export default function Fees() {
 
     // Initial scroll animation and toggle logic
     const { contextSafe } = useGSAP(() => {
-        // Initial entrance animations
-        const tl = gsap.timeline({
+        // Initial entrance animations for header
+        gsap.from(".fee-header", {
             scrollTrigger: {
                 trigger: ".fee-header",
-                start: "top 85%",
+                start: "top 90%",
                 toggleActions: "play none none none"
-            }
-        });
-
-        tl.from(".fee-header", {
+            },
             y: 30,
             opacity: 0,
             duration: 1,
             ease: "power3.out"
         });
 
-        gsap.from(".fee-card", {
-            scrollTrigger: {
-                trigger: ".fee-cards-container",
-                start: "top 85%",
-                toggleActions: "play none none none"
-            },
-            y: 40,
-            opacity: 0,
-            duration: 0.8,
-            stagger: 0.15,
-            ease: "power2.out",
-            onComplete: () => {
-                animateNumbers();
+        // Cards Entrance - Using fromTo for better reliability
+        const cardReveal = gsap.fromTo(".fee-card",
+            { opacity: 0, y: 40 },
+            {
+                scrollTrigger: {
+                    trigger: ".fee-cards-container",
+                    start: "top 85%",
+                    toggleActions: "play none none none",
+                    // Refresh trigger on load to handle dynamic height
+                    onEnter: () => ScrollTrigger.refresh()
+                },
+                y: 0,
+                opacity: 1,
+                duration: 0.8,
+                stagger: 0.15,
+                ease: "power2.out",
+                onComplete: () => {
+                    animateNumbers();
+                }
             }
-        });
+        );
+
+        // Safety Fallback: If cards aren't visible after 3 seconds, force them
+        const timeout = setTimeout(() => {
+            if (gsap.getProperty(".fee-card", "opacity") < 0.1) {
+                gsap.to(".fee-card", { opacity: 1, y: 0, duration: 0.5, stagger: 0.1 });
+            }
+        }, 3000);
 
         gsap.from(".fee-info", {
             scrollTrigger: {
                 trigger: ".fee-info",
-                start: "top 90%",
+                start: "top 95%",
                 toggleActions: "play none none none"
             },
             y: 20,
@@ -126,18 +136,29 @@ export default function Fees() {
             ease: "power2.out"
         });
 
-        // Ensure everything is calculated correctly after layout
-        window.addEventListener('load', () => ScrollTrigger.refresh());
-        setTimeout(() => ScrollTrigger.refresh(), 1000); // Fallback refresh
+        // Thorough refresh sequence
+        const refresh = () => ScrollTrigger.refresh();
+        window.addEventListener('load', refresh);
+        const t1 = setTimeout(refresh, 100);
+        const t2 = setTimeout(refresh, 1000);
+        const t3 = setTimeout(refresh, 3000);
+
+        return () => {
+            window.removeEventListener('load', refresh);
+            clearTimeout(timeout);
+            clearTimeout(t1);
+            clearTimeout(t2);
+            clearTimeout(t3);
+        };
     }, { scope: container });
 
     const animateNumbers = contextSafe(() => {
         const valueEls = gsap.utils.toArray('.fee-number');
         valueEls.forEach((el, i) => {
             const targetStr = el.getAttribute('data-value');
-            const targetNum = parseFloat(targetStr.replace(/[^0-9.-]+/g, ""));
+            const targetNum = targetStr ? parseFloat(targetStr.replace(/[^0-9.-]+/g, "")) : 0;
 
-            if (!isNaN(targetNum)) {
+            if (!isNaN(targetNum) && targetNum > 0) {
                 el.innerHTML = "$0";
 
                 gsap.to(el, {
@@ -179,7 +200,10 @@ export default function Fees() {
                 stagger: 0.1,
                 ease: "power2.out",
                 overwrite: true,
-                onComplete: animateNumbers
+                onComplete: () => {
+                    animateNumbers();
+                    ScrollTrigger.refresh();
+                }
             }
         );
     }, { dependencies: [view], scope: container });
