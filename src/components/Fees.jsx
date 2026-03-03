@@ -11,7 +11,7 @@ const feeData = {
         {
             title: "Early Years",
             subtitle: "Pre-K to Kindergarten",
-            tuition: "$8,500",
+            tuition: "ZK 8,500",
             period: "per year",
             features: [
                 "Comprehensive Curriculum",
@@ -23,7 +23,7 @@ const feeData = {
         {
             title: "Primary School",
             subtitle: "Grades 1 to 6",
-            tuition: "$11,200",
+            tuition: "ZK 11,200",
             period: "per year",
             features: [
                 "Advanced STEM Programs",
@@ -35,7 +35,7 @@ const feeData = {
         {
             title: "Middle & High School",
             subtitle: "Grades 7 to 12",
-            tuition: "$14,500",
+            tuition: "ZK 14,500",
             period: "per year",
             features: [
                 "College Prep & AP Courses",
@@ -49,7 +49,7 @@ const feeData = {
         {
             title: "Primary Boarding",
             subtitle: "Grades 4 to 6",
-            tuition: "$24,500",
+            tuition: "ZK 24,500",
             period: "per year",
             features: [
                 "Full Academic Tuition",
@@ -61,7 +61,7 @@ const feeData = {
         {
             title: "Secondary Boarding",
             subtitle: "Grades 7 to 12",
-            tuition: "$28,000",
+            tuition: "ZK 28,000",
             period: "per year",
             features: [
                 "Full Academic Tuition",
@@ -159,7 +159,7 @@ export default function Fees() {
             const targetNum = targetStr ? parseFloat(targetStr.replace(/[^0-9.-]+/g, "")) : 0;
 
             if (!isNaN(targetNum) && targetNum > 0) {
-                el.innerHTML = "$0";
+                el.innerHTML = "ZK 0";
 
                 gsap.to(el, {
                     innerHTML: targetNum,
@@ -169,7 +169,7 @@ export default function Fees() {
                     delay: i * 0.1,
                     onUpdate: function () {
                         const val = Math.round(this.targets()[0].innerHTML);
-                        el.innerHTML = `$${val.toLocaleString()}`;
+                        el.innerHTML = `ZK ${val.toLocaleString()}`;
                     }
                 });
             }
