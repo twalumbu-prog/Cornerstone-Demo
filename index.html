@@ -1,35 +1,25 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cornerstone Christian Academy</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <!-- SVG Noise Filter for global texture -->
+    <svg class="pointer-events-none fixed invisible h-0 w-0">
+      <filter id="noiseFilter">
+        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+      </filter>
+    </svg>
+    <div class="noise-overlay" style="filter: url(#noiseFilter);"></div>
 
-<head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/src/assets/images/Tec_Favicon.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet">
-  <meta name="description"
-    content="Twalumbu Education Centre - Nurturing excellence, character, and innovation in every learner. The best school in Chongwe, Zambia, providing holistic education." />
-  <meta name="keywords"
-    content="Twalumbu, Twalumbu Education Centre, Twalumbu School, Schools in Chongwe, Best schools in Chongwe, Education Zambia, Primary School Chongwe, Early Childhood Education Zambia" />
-  <meta name="author" content="Twalumbu Education Centre" />
-  <meta name="application-name" content="Twalumbu Education Centre" />
-  <meta name="apple-mobile-web-app-title" content="Twalumbu Education Centre" />
-  <meta property="og:site_name" content="Twalumbu Education Centre" />
-  <meta property="og:title" content="Twalumbu Education Centre | Excellence in Everything" />
-  <meta property="og:description"
-    content="Nurturing excellence, character, and innovation in every learner. Discover the best educational experience in Chongwe." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://www.twalumbueducentre.com" />
-  <link rel="canonical" href="https://www.twalumbueducentre.com" />
-  <title>Twalumbu Education Centre | Excellence in Everything</title>
-</head>
-
-<body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.tsx"></script>
-</body>
-
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
