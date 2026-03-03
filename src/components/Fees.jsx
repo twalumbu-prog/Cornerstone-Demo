@@ -87,7 +87,7 @@ export default function Fees() {
                 y: 30, opacity: 0, duration: 1, ease: "power3.out"
             });
             gsap.from(".fee-card", {
-                scrollTrigger: { trigger: ".fee-cards-container", start: "top 75%" },
+                scrollTrigger: { trigger: ".fee-cards-container", start: "top 85%" },
                 y: 40, opacity: 0, duration: 0.8, stagger: 0.15, ease: "power2.out",
                 onComplete: () => {
                     // Start number animation after cards fade up
@@ -211,7 +211,7 @@ export default function Fees() {
                     {feeData[view].map((tier, idx) => (
                         <div
                             key={idx + view} // force re-render/animation on view change
-                            className="fee-card relative flex flex-col p-6 rounded-2xl border border-slate-100 transition-all duration-300 hover:border-accent/40 bg-white shadow-sm opacity-0"
+                            className="fee-card relative flex flex-col p-6 rounded-2xl border border-slate-100 transition-all duration-300 hover:border-accent/40 bg-white shadow-sm"
                         >
                             <div className="mb-4">
                                 <h3 className="font-cormorant font-bold text-xl text-heading mb-1">{tier.title}</h3>

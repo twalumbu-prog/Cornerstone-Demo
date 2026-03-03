@@ -39,25 +39,44 @@ export default function WhyChooseUs() {
     const [activeIndex, setActiveIndex] = useState(0);
 
     useEffect(() => {
-        let ctx = gsap.context(() => {
+        let mm = gsap.matchMedia();
 
-            // Use native CSS sticky for perfectly centered vertical alignment
-            ScrollTrigger.create({
-                trigger: container.current,
-                start: "top 20%",
-                end: "bottom bottom",
-                onUpdate: (self) => {
-                    // Determine active index based on scroll position within element
-                    const progress = self.progress;
-                    const index = Math.min(
-                        Math.floor(progress * programs.length),
-                        programs.length - 1
-                    );
-                    setActiveIndex(index);
-                }
-            });
+        mm.add({
+            isDesktop: "(min-width: 1024px)",
+            isMobile: "(max-width: 1023px)"
+        }, (context) => {
+            let { isDesktop } = context.conditions;
 
-            // Icons animation
+            // Desktop logic: Pinned scroll trigger for the whole section
+            if (isDesktop) {
+                ScrollTrigger.create({
+                    trigger: container.current,
+                    start: "top 20%",
+                    end: "bottom bottom",
+                    onUpdate: (self) => {
+                        const progress = self.progress;
+                        const index = Math.min(
+                            Math.floor(progress * programs.length),
+                            programs.length - 1
+                        );
+                        setActiveIndex(index);
+                    }
+                });
+            } else {
+                // Mobile logic: Individual triggers for each program section
+                programs.forEach((prog, idx) => {
+                    ScrollTrigger.create({
+                        trigger: `#prog-section-${prog.id}`,
+                        start: "top 60%",
+                        end: "bottom 40%",
+                        onToggle: (self) => {
+                            if (self.isActive) setActiveIndex(idx);
+                        }
+                    });
+                });
+            }
+
+            // Icons animation (common)
             gsap.utils.toArray('.program-icon').forEach(icon => {
                 gsap.to(icon, {
                     y: -10,
@@ -68,9 +87,10 @@ export default function WhyChooseUs() {
                 });
             });
 
+            return () => ScrollTrigger.getAll().forEach(t => t.kill());
         }, container);
 
-        return () => ctx.revert();
+        return () => mm.revert();
     }, []);
 
     return (
@@ -78,9 +98,9 @@ export default function WhyChooseUs() {
             <div className="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col lg:flex-row gap-16 lg:gap-24 relative">
 
                 {/* Left Col (Pinned via CSS) */}
-                <div ref={leftCol} className="w-full lg:w-1/2 h-[40vh] lg:h-[100vh] sticky top-24 lg:top-0 flex flex-col justify-center z-10 transition-all">
+                <div ref={leftCol} className="w-full lg:w-1/2 h-[35vh] md:h-[40vh] lg:h-[100vh] sticky top-20 lg:top-0 flex flex-col justify-center z-10 transition-all pointer-events-none">
 
-                    <div className="relative w-full aspect-video lg:aspect-[4/3] rounded-[2rem] overflow-hidden shadow-2xl">
+                    <div className="relative w-full aspect-video lg:aspect-[4/3] rounded-[1.5rem] lg:rounded-[2rem] overflow-hidden shadow-2xl">
                         {programs.map((prog, idx) => (
                             <img
                                 key={prog.id}
@@ -97,13 +117,17 @@ export default function WhyChooseUs() {
                 </div>
 
                 {/* Right Col (Scrollable) */}
-                <div className="w-full lg:w-1/2 pt-[10vh] pb-[30vh]">
+                <div className="w-full lg:w-1/2 pt-[2vh] lg:pt-[10vh] pb-[10vh] lg:pb-[30vh]">
 
-                    <h2 className="font-cormorant font-bold text-5xl text-heading mb-20 italic">The Signature Programs</h2>
+                    <h2 className="font-cormorant font-bold text-4xl md:text-5xl text-heading mb-16 lg:mb-20 italic">The Signature Programs</h2>
 
-                    <div className="space-y-40">
+                    <div className="space-y-32 lg:space-y-40">
                         {programs.map((prog, idx) => (
-                            <div key={prog.id} className={`transition-opacity duration-500 ${activeIndex === idx ? 'opacity-100' : 'opacity-40'}`}>
+                            <div
+                                key={prog.id}
+                                id={`prog-section-${prog.id}`}
+                                className={`transition-opacity duration-500 ${activeIndex === idx ? 'opacity-100' : 'opacity-40'}`}
+                            >
 
                                 <div className="program-icon w-16 h-16 rounded-full bg-white shadow-sm flex items-center justify-center mb-8 border border-slate-100">
                                     {prog.icon}
